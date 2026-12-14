@@ -232,12 +232,17 @@ defmodule RealtimeWeb.UserSocket do
     end
   end
 
+  # Accepts every Logger level (debug, notice, critical, ...), case-insensitively.
   defp log_level(params) do
     case Map.get(params, "log_level") do
-      level when level in ["info", "warning", "error"] -> String.to_existing_atom(level)
       # realtime-js documents and sends "warn"
       "warn" -> :warning
-      _ -> @default_log_level
+      level when is_binary(level) ->
+        level = level |> String.trim() |> String.downcase() |> String.to_atom()
+        if level in Logger.levels(), do: level, else: @default_log_level
+
+      _ ->
+        @default_log_level
     end
   end
 
