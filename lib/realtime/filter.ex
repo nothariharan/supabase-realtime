@@ -51,15 +51,15 @@ defmodule Realtime.Filter do
   def parse_all(filter) when is_binary(filter) do
     filter
     |> split_conditions()
-    |> Enum.reduce_while([], fn segment, acc ->
+    |> Enum.reduce_while({:ok, []}, fn segment, {:ok, conditions} ->
       case parse_condition(segment) do
-        {:ok, condition} -> {:cont, [condition | acc]}
+        {:ok, condition} -> {:cont, {:ok, [condition | conditions]}}
         :error -> {:halt, :error}
       end
     end)
     |> case do
+      {:ok, conditions} -> {:ok, Enum.reverse(conditions)}
       :error -> :error
-      conditions -> {:ok, Enum.reverse(conditions)}
     end
   end
 
